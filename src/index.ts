@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MockAnalyzer } from "./analyzer/index.js";
-import { loadConfig, secretValues } from "./config.js";
+import { loadConfig, loadDotEnv, secretValues } from "./config.js";
 import { abortableSleep, KillSwitch, trip } from "./killswitch.js";
 import { buildLive } from "./live.js";
 import { newRunId, Reviewer, runReview } from "./orchestrator.js";
@@ -29,8 +29,11 @@ function armKill(file: string): KillSwitch {
   return kill;
 }
 
+/** Config for commands that must work without live keys (mock, kill, watch). */
+const offlineConfig = () => loadConfig({ ...process.env, CZAP_MODE: "mock" });
+
 async function mock(): Promise<number> {
-  const cfg = loadConfig();
+  const cfg = offlineConfig();
   const url = new URL("./mock/fixtures/pr-001.json", import.meta.url);
   const fx = JSON.parse(readFileSync(fileURLToPath(url), "utf8"));
   const trace = new TraceWriter(cfg.TRACE_DIR, newRunId("mock"), secretValues(cfg));
@@ -73,12 +76,14 @@ async function live(once: boolean): Promise<number> {
 
 async function main(): Promise<number> {
   const [cmd = "mock"] = process.argv.slice(2);
+  if (!loadDotEnv() && (cmd === "run" || cmd === "review-once"))
+    console.error("warning: no .env in this directory; live mode needs LLM_* and GITHUB_* set in the environment");
   switch (cmd) {
     case "mock": return mock();
     case "run": return live(false);
     case "review-once": return live(true);
     case "kill": {
-      const cfg = loadConfig();
+      const cfg = offlineConfig();
       trip(cfg.KILL_FILE);
       console.log(`kill flag written: ${cfg.KILL_FILE}`);
       return 0;
@@ -86,7 +91,7 @@ async function main(): Promise<number> {
     case "watch": {
       const ctl = new AbortController();
       process.on("SIGINT", () => ctl.abort());
-      await watch(loadConfig().TRACE_DIR, console.log, ctl.signal);
+      await watch(offlineConfig().TRACE_DIR, console.log, ctl.signal);
       return 0;
     }
     default:

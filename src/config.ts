@@ -1,25 +1,37 @@
+import { existsSync } from "node:fs";
 import { z } from "zod";
 
 // The ONLY module that reads process.env. Secrets stay in here and are never
 // passed into prompts or traces (see AGENT.md §5, §6.2).
 const schema = z.object({
   CZAP_MODE: z.enum(["mock", "live"]).default("mock"),
-  LLM_BASE_URL: z.string().default("https://api.openai.com/v1"),
-  LLM_API_KEY: z.string().default(""),
-  LLM_MODEL: z.string().default(""),
-  GITHUB_TOKEN: z.string().default(""),
-  GITHUB_REPO: z.string().default(""),
+  LLM_BASE_URL: z.string().trim().default("https://api.openai.com/v1"),
+  LLM_API_KEY: z.string().trim().default(""),
+  LLM_MODEL: z.string().trim().default(""),
+  GITHUB_TOKEN: z.string().trim().default(""),
+  GITHUB_REPO: z.string().trim().default(""),
   MAX_TOKENS_PER_RUN: z.coerce.number().int().positive().default(60000),
   MAX_RUNS_PER_HOUR: z.coerce.number().int().positive().default(10),
   SANDBOX_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(240),
   MAX_DIFF_BYTES: z.coerce.number().int().positive().default(200_000),
   POLL_INTERVAL_SECONDS: z.coerce.number().int().min(5).default(30),
   MOCK_STEP_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
-  KILL_FILE: z.string().default(".KILL"),
-  TRACE_DIR: z.string().default("traces"),
+  KILL_FILE: z.string().trim().default(".KILL"),
+  TRACE_DIR: z.string().trim().default("traces"),
 });
 
 export type Config = z.infer<typeof schema>;
+
+/**
+ * Load `.env` from the working directory into process.env (Node >= 20.12 built-in,
+ * no dependency). Values already set in the real environment win. Returns whether
+ * a file was found. Call once at CLI start; loadConfig itself stays pure.
+ */
+export function loadDotEnv(file = ".env"): boolean {
+  if (!existsSync(file)) return false;
+  process.loadEnvFile(file);
+  return true;
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const cfg = schema.parse(env);
