@@ -17,7 +17,7 @@ export class PostRejectedError extends Error {
   readonly postRejected = true as const;
 }
 export const isPostRejected = (e: unknown): e is PostRejectedError =>
-  e instanceof PostRejectedError || (typeof e === "object" && e !== null && (e as { postRejected?: unknown }).postRejected === true);
+  typeof e === "object" && e !== null && (e as { postRejected?: unknown }).postRejected === true;
 
 export interface RunDeps {
   cfg: Config;

@@ -143,9 +143,9 @@ describe("GitHub reviewer", () => {
 describe("withRetry", () => {
   it("retries 5xx then succeeds; never retries 404", async () => {
     let n = 0;
-    expect(await withRetry(async () => { if (++n < 3) throw Object.assign(new Error("x"), { status: 502 }); return "ok"; }, undefined, 3, 1)).toBe("ok");
+    expect(await withRetry(async () => { if (++n < 3) throw Object.assign(new Error("x"), { status: 502 }); return "ok"; }, { baseMs: 1 })).toBe("ok");
     let m = 0;
-    await expect(withRetry(async () => { m++; throw Object.assign(new Error("nf"), { status: 404 }); }, undefined, 3, 1)).rejects.toThrow("nf");
+    await expect(withRetry(async () => { m++; throw Object.assign(new Error("nf"), { status: 404 }); }, { baseMs: 1 })).rejects.toThrow("nf");
     expect(m).toBe(1);
   });
 });

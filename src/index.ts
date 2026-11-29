@@ -4,8 +4,9 @@ import { MockAnalyzer } from "./analyzer/index.js";
 import { loadConfig, loadDotEnv, secretValues } from "./config.js";
 import { abortableSleep, KillSwitch, trip } from "./killswitch.js";
 import { buildLive } from "./live.js";
+import { runDoctor } from "./doctor.js";
 import { newRunId, Reviewer, runReview } from "./orchestrator.js";
-import { pollLoop, pollOnce, PollState } from "./poller.js";
+import { pollLoop, reviewOnce } from "./poller.js";
 import { TraceWriter } from "./trace/index.js";
 import { watch } from "./watch.js";
 
@@ -13,6 +14,7 @@ const HELP = `czap <command>
   mock           replay a fixture PR (no keys, no Docker)
   run            live: poll the configured repo forever, review new PR heads
   review-once    live: one polling pass, then exit
+  doctor         check config, network, Docker, kill file (writes nothing, prints no secrets)
   watch          pretty-print the newest trace live (read-only)
   kill           write the kill flag; any running agent stops at once`;
 
@@ -57,17 +59,10 @@ async function live(once: boolean): Promise<number> {
   const deps = buildLive(cfg, kill);
   console.log(`live: ${cfg.GITHUB_REPO}, model ${cfg.LLM_MODEL}; session trace ${deps.session.path}`);
   if (once) {
-    deps.session.emit({ type: "session_start", mode: "live", once: true });
-    try {
-      const res = await pollOnce(deps, new PollState());
-      deps.session.emit({ type: "session_end", status: res.includes("killed") ? "killed" : "completed", reviews: res.length });
-      return res.every((r) => r === "completed") ? 0 : 1;
-    } catch (e) {
-      deps.session.emit({ type: "session_end", status: kill.tripped ? "killed" : "failed", message: e instanceof Error ? e.message : String(e) });
-      return 1;
-    } finally {
-      kill.stop();
-    }
+    const r = await reviewOnce(deps);
+    kill.stop();
+    console.log(`session ${r.status}; trace: ${deps.session.path}`);
+    return r.exitCode;
   }
   const r = await pollLoop(deps);
   kill.stop();
@@ -88,6 +83,7 @@ async function main(): Promise<number> {
       console.log(`kill flag written: ${cfg.KILL_FILE}`);
       return 0;
     }
+    case "doctor": return runDoctor();
     case "watch": {
       const ctl = new AbortController();
       process.on("SIGINT", () => ctl.abort());

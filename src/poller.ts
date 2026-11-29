@@ -86,7 +86,8 @@ export async function pollOnce(d: PollerDeps, st: PollState): Promise<RunStatus[
     if (status === "error") {
       const n = (st.attempts.get(realKey) ?? 0) + 1;
       st.attempts.set(realKey, n);
-      s.emit({ type: "retry", pr: p.number, attempt: n, of: MAX_ATTEMPTS });
+      s.emit({ type: "retry", where: "review", pr: p.number, attempt: n, of: MAX_ATTEMPTS });
+      if (n >= MAX_ATTEMPTS) s.emit({ type: "error", where: "review", pr: p.number, sha: pr.headSha, message: `gave up after ${n} failed attempts; see the review trace for the reason` });
     } else st.done.add(realKey).add(key);
   }
   return results;
@@ -108,7 +109,7 @@ export async function pollLoop(d: PollerDeps): Promise<"killed" | "failed"> {
         failures++;
         d.session.emit({ type: "error", where: "poll", message: e instanceof Error ? e.message : String(e), consecutive: failures });
         if (failures >= MAX_CONSECUTIVE_POLL_FAILURES) {
-          d.session.emit({ type: "session_end", status: "failed", reason: "too-many-poll-failures" });
+          d.session.emit({ type: "session_end", status: "error", reason: "too-many-poll-failures" });
           return "failed";
         }
       }
@@ -119,4 +120,33 @@ export async function pollLoop(d: PollerDeps): Promise<"killed" | "failed"> {
     d.session.emit({ type: "session_end", status: "killed" });
     return "killed";
   }
+}
+
+export type SessionStatus = "completed" | "killed" | "limit" | "error";
+
+/**
+ * One polling pass, then exit. The session status is "completed" ONLY if every
+ * review completed. A failed poll (after retries) or failed review is an error
+ * event + status "error" + non-zero exit. It is never reported as "0 PRs".
+ */
+export async function reviewOnce(d: PollerDeps): Promise<{ status: SessionStatus; exitCode: number }> {
+  const s = d.session;
+  s.emit({ type: "session_start", mode: d.cfg.CZAP_MODE, repo: d.cfg.GITHUB_REPO, once: true });
+  let status: SessionStatus;
+  let reviews = 0;
+  try {
+    const res = await pollOnce(d, new PollState());
+    reviews = res.length;
+    status = res.includes("killed") ? "killed" : res.includes("error") ? "error" : res.includes("limit") ? "limit" : "completed";
+  } catch (e) {
+    if (isKilled(e) || d.kill.tripped) {
+      s.emit({ type: "kill", where: isKilled(e) ? e.where : "in-flight" });
+      status = "killed";
+    } else {
+      s.emit({ type: "error", where: "poll", message: e instanceof Error ? e.message : String(e) });
+      status = "error";
+    }
+  }
+  s.emit({ type: "session_end", status, reviews });
+  return { status, exitCode: status === "completed" ? 0 : 1 };
 }

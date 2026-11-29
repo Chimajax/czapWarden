@@ -14,7 +14,7 @@ export class KilledError extends Error {
  * but !== the imported class). Plain `tsx`/node loads it once; see tests/e2e.
  */
 export const isKilled = (e: unknown): e is KilledError =>
-  e instanceof KilledError || (typeof e === "object" && e !== null && (e as { killed?: unknown }).killed === true);
+  typeof e === "object" && e !== null && (e as { killed?: unknown }).killed === true;
 
 /** Resolves after ms, or rejects with KilledError as soon as the switch trips. */
 export function abortableSleep(ms: number, kill: KillSwitch, where: string): Promise<void> {
