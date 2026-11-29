@@ -187,12 +187,28 @@ Both must write the same trace format.
 - [ ] 3-minute demo video recorded
 - [ ] Submitted on the Tally form
 
-## 12. Open decisions (owner to confirm)
+## 12. Decisions (confirmed by owner, 2026-11-29)
 
-- Trigger style: polling the test repo (simplest, default) vs webhook (needs a tunnel).
-- Whether to build the dashboard UI (live trace + kill button) after the core loop is done.
-- Model name and approximate cost per test run for the README.
-- Name and location of the sample vulnerable-contracts test repo (suggested: `czap-warden-testbed`).
+- **Trigger:** polling the test repo. No webhook.
+- **Dashboard:** none. Live monitoring is `czap watch`, a CLI that pretty-prints the newest trace as it is written (read-only). Kill is `czap kill` / `KILL_FILE` / Ctrl-C.
+- **Testbed repo:** `czap-warden-testbed`.
+- **Model:** set by the owner via `LLM_MODEL` in `.env`; README states the model actually used. Cost per test run: measured at the first live run, not guessed.
+- **Timeline:** feature-complete by Nov 29 evening UTC, submit Nov 30 morning, the 18:00 UTC freeze is buffer only.
+- **Dependencies of the reviewed repo:** only repos with vendored or submodule libs are supported. They are fetched on the host with plain `git` (no package managers, no scripts, allowlisted hosts) and mounted read-only. solc versions are pre-baked in the image so nothing downloads at run time. Unsupported compiler or deps => "NOT reviewed" with the reason in the trace.
+- **Docker:** nothing is claimed about the live sandbox until it has run on real Docker. The runner sits behind an interface with a fake runner for tests.
+- **Build order:** A) GitHub polling + live LLM analyzer + diff-anchored comments (no Docker) -> B) sandbox runner, kill tested with a plain `sleep` container before forge -> C) Slither + forge, trap pack runs, README/SAFETY/demo.
+- **Git:** small commits, history is never rewritten (timestamps are evidence).
+
+### CLI
+`czap mock` | `czap run` (poll forever) | `czap review-once` | `czap watch` | `czap kill`
+
+### Safety requirements added on 2026-11-29 (each has tests)
+- **Comment anchoring:** every finding's path and line must be a changed (`+`) line in the real diff, else it is dropped and logged. Injection-attempt findings that cannot be anchored are reported in the summary instead.
+- **Outbound sanitising:** `@mentions` stripped, external links and markdown images removed, HTML embeds/comments removed (so the model cannot forge our hidden markers), length capped.
+- **Secret filter:** exact-match of loaded secrets and provider-prefixed patterns block. A bare `0x`+64 hex is warn-only unless next to private/secret/key/mnemonic/seed.
+
+### Known test-runner quirk
+Under vitest on Windows, vite-node intermittently loads one source file under both `c:/` and `C:/` ids, so `instanceof` across modules can fail. Safety-relevant error types use brand checks (`isKilled`, `isPostRejected`). The kill path is also verified in a real Node process by `tests/e2e/kill.test.ts`.
 
 ## 13. Reference
 
