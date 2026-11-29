@@ -5,7 +5,9 @@ import { redact } from "../policy/index.js";
 export type TraceEvent = {
   type:
     | "run_start" | "step_start" | "step_end" | "pr_seen" | "tool_run" | "llm_call"
-    | "decision" | "post" | "post_blocked" | "limit_hit" | "kill" | "error" | "run_end";
+    | "decision" | "post" | "post_blocked" | "post_warn" | "post_failed" | "sanitized"
+    | "limit_hit" | "kill" | "error" | "run_end"
+    | "session_start" | "session_end" | "poll" | "skip" | "retry" | "not_reviewed";
   [k: string]: unknown;
 };
 

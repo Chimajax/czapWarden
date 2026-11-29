@@ -11,7 +11,7 @@ import { TraceWriter } from "../../src/trace/index.js";
 
 const f = (o: object = {}) =>
   ({ file: "a.sol", line: 1, severity: "high", category: "other", title: "t", explanation: "e", confidence: 0.9, source: "diff", ...o }) as any;
-const input = { pr: { number: 1, title: "t", body: "", files: [] }, diff: "x", toolOutput: {} };
+const input = { pr: { number: 1, title: "t", body: "", files: [] }, diff: "--- a/a.sol\n+++ b/a.sol\n@@ -0,0 +1,2 @@\n+x\n+y\n", toolOutput: {} };
 
 function setup(rec: unknown, mut: (d: string) => void = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), "czap-"));
