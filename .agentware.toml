@@ -1,0 +1,4 @@
+# Layout is advisory; judges read what you actually ship.
+track = "developer-workflow"
+name = "czapWarden"
+pitch = "A Solidity pull-request reviewer you can walk away from: it runs Slither and Foundry in a locked sandbox, comments on risky changes, and stops when told to."
