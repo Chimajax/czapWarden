@@ -12,10 +12,12 @@ import { TraceWriter } from "./trace/index.js";
 export function buildLive(cfg: Config, kill: KillSwitch): PollerDeps {
   const secrets = secretValues(cfg);
   const session = new TraceWriter(cfg.TRACE_DIR, newRunId("session"), secrets);
-  const api = new OctokitApi(cfg.GITHUB_TOKEN, cfg.GITHUB_REPO, kill.signal, (attempt, e) =>
-    session.emit({ type: "retry", where: "github", attempt, message: e instanceof Error ? e.message : String(e) }),
-  );
-  const client = makeClient(cfg.LLM_BASE_URL, cfg.LLM_API_KEY);
+  const api = new OctokitApi(cfg.GITHUB_TOKEN, cfg.GITHUB_REPO, {
+    timeoutMs: cfg.GITHUB_TIMEOUT_MS,
+    signal: kill.signal,
+    onRetry: (r) => session.emit({ type: "retry", where: "github", ...r }),
+  });
+  const client = makeClient(cfg.LLM_BASE_URL, cfg.LLM_API_KEY, cfg.LLM_TIMEOUT_MS);
   return {
     cfg,
     kill,

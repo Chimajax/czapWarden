@@ -15,71 +15,140 @@ export interface GhApi {
   createIssueComment(n: number, body: string): Promise<void>;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason ?? new Error("aborted"));
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason ?? new Error("aborted")); }, { once: true });
+  });
 
 const statusOf = (e: unknown): number | undefined => (e as { status?: number })?.status;
 
-/** Retry transient failures only: network errors, 5xx, 429, rate-limit 403. Never 4xx otherwise. */
-export async function withRetry<T>(fn: () => Promise<T>, onRetry?: (attempt: number, e: unknown) => void, tries = 3, baseMs = 1000): Promise<T> {
-  for (let i = 1; ; i++) {
+export interface RetryOptions {
+  /** Retries AFTER the first attempt (so retries=3 means up to 4 attempts). */
+  retries?: number;
+  baseMs?: number;
+  /** If this aborts (kill switch), stop immediately: never retry, never swallow. */
+  stop?: AbortSignal;
+  onRetry?: (info: { attempt: number; delayMs: number; message: string }) => void;
+}
+
+/**
+ * Retry transient failures only: network errors, timeouts, 5xx, 429, rate-limit 403.
+ * Backoff base*2^n (1s, 2s, 4s). Never retries other 4xx. When retries are
+ * exhausted it THROWS a clear error; it never returns a made-up empty result.
+ * Note: @octokit/request maps network failures and aborts to status 500.
+ */
+export async function withRetry<T>(fn: () => Promise<T>, o: RetryOptions = {}): Promise<T> {
+  const retries = o.retries ?? 3;
+  const baseMs = o.baseMs ?? 1000;
+  for (let attempt = 1; ; attempt++) {
     try {
       return await fn();
     } catch (e) {
+      if (o.stop?.aborted) throw e;
       const s = statusOf(e);
-      const rate = s === 403 && /rate limit/i.test(String((e as Error).message));
+      const msg = e instanceof Error ? e.message : String(e);
+      const rate = s === 403 && /rate limit/i.test(msg);
       const transient = s === undefined || s >= 500 || s === 429 || rate;
-      if (!transient || i >= tries) throw e;
-      onRetry?.(i, e);
-      await sleep(baseMs * 2 ** (i - 1));
+      if (!transient) throw e;
+      if (attempt > retries) {
+        throw Object.assign(new Error(`GitHub request failed after ${attempt} attempts: ${msg}`), { cause: e, status: s });
+      }
+      const delayMs = baseMs * 2 ** (attempt - 1);
+      o.onRetry?.({ attempt, delayMs, message: msg });
+      await sleep(delayMs, o.stop);
     }
   }
+}
+
+export interface OctokitApiOptions {
+  /** Per-request timeout. Octokit v10 ignores request.timeout, so we use AbortSignal.timeout. */
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  onRetry?: RetryOptions["onRetry"];
+  retryBaseMs?: number;
+  /** For tests / GitHub Enterprise. */
+  baseUrl?: string;
 }
 
 export class OctokitApi implements GhApi {
   private o: Octokit;
   private owner: string;
   private repo: string;
-  constructor(token: string, repoSlug: string, private signal?: AbortSignal, private onRetry?: (a: number, e: unknown) => void) {
+  constructor(token: string, repoSlug: string, private opts: OctokitApiOptions = {}) {
     const [owner, repo, ...rest] = repoSlug.split("/");
     if (!owner || !repo || rest.length) throw new Error(`GITHUB_REPO must be "owner/repo", got "${repoSlug}"`);
     this.owner = owner;
     this.repo = repo;
-    this.o = new Octokit({ auth: token, userAgent: "czapWarden", request: { timeout: 30_000 } });
+    this.o = new Octokit({ auth: token, userAgent: "czapWarden", ...(opts.baseUrl ? { baseUrl: opts.baseUrl } : {}) });
   }
-  private req = () => ({ signal: this.signal });
-  private r<T>(fn: () => Promise<T>) {
-    return withRetry(fn, this.onRetry);
+  /** Fresh signal per attempt: the overall kill signal plus a per-request timeout. */
+  private req() {
+    const t = AbortSignal.timeout(this.opts.timeoutMs ?? 30_000);
+    return { signal: this.opts.signal ? AbortSignal.any([this.opts.signal, t]) : t };
+  }
+  /**
+   * Writes are NOT auto-retried: a timed-out POST may have landed, and a blind retry
+   * would double-post. A failed write fails the run; the next poll re-reads comments
+   * and the hidden markers de-duplicate (see GitHubReviewer).
+   */
+  private w<T>(fn: (request: { signal: AbortSignal }) => Promise<T>) {
+    return fn(this.req());
+  }
+  private r<T>(fn: (request: { signal: AbortSignal }) => Promise<T>) {
+    return withRetry(() => fn(this.req()), { stop: this.opts.signal, onRetry: this.opts.onRetry, baseMs: this.opts.retryBaseMs });
+  }
+
+  /**
+   * Page-by-page GET with a timeout + retry on EVERY page. We do not use
+   * octokit.paginate: it drops the `request` option, so neither the timeout nor
+   * the kill signal would apply and a hanging server would hang us forever.
+   */
+  private async pages<T>(fetchPage: (page: number, request: { signal: AbortSignal }) => Promise<{ data: T[] }>, perPage: number, maxPages: number): Promise<T[]> {
+    const all: T[] = [];
+    for (let page = 1; page <= maxPages; page++) {
+      const { data } = await this.r((request) => fetchPage(page, request));
+      if (!Array.isArray(data)) throw new Error("GitHub returned an unexpected (non-list) response");
+      all.push(...data);
+      if (data.length < perPage) break;
+    }
+    return all;
   }
 
   async listOpenPulls() {
-    const rows = await this.r(() =>
-      this.o.paginate(this.o.rest.pulls.list, { owner: this.owner, repo: this.repo, state: "open", per_page: 50, request: this.req() }),
+    const rows = await this.pages(
+      (page, request) => this.o.rest.pulls.list({ owner: this.owner, repo: this.repo, state: "open", per_page: 50, page, request }),
+      50,
+      4,
     );
     return rows.map((p) => ({ number: p.number, title: p.title, headSha: p.head.sha }));
   }
   async getPull(n: number) {
-    const { data } = await this.r(() => this.o.rest.pulls.get({ owner: this.owner, repo: this.repo, pull_number: n, request: this.req() }));
+    const { data } = await this.r((request) => this.o.rest.pulls.get({ owner: this.owner, repo: this.repo, pull_number: n, request }));
     return { title: data.title, body: data.body ?? "", headSha: data.head.sha, author: data.user?.login ?? "" };
   }
   async listFiles(n: number) {
-    const rows = await this.r(() =>
-      this.o.paginate(this.o.rest.pulls.listFiles, { owner: this.owner, repo: this.repo, pull_number: n, per_page: 100, request: this.req() }),
+    const rows = await this.pages(
+      (page, request) => this.o.rest.pulls.listFiles({ owner: this.owner, repo: this.repo, pull_number: n, per_page: 100, page, request }),
+      100,
+      3,
     );
-    return rows.slice(0, 300).map((f) => ({ filename: f.filename, status: f.status, patch: f.patch, previous: f.previous_filename }));
+    return rows.map((f) => ({ filename: f.filename, status: f.status, patch: f.patch, previous: f.previous_filename }));
   }
   async listCommentBodies(n: number) {
-    const base = { owner: this.owner, repo: this.repo, per_page: 100, request: this.req() };
-    const issue = await this.r(() => this.o.paginate(this.o.rest.issues.listComments, { ...base, issue_number: n }));
-    const review = await this.r(() => this.o.paginate(this.o.rest.pulls.listReviewComments, { ...base, pull_number: n }));
+    const base = { owner: this.owner, repo: this.repo, per_page: 100 };
+    const issue = await this.pages((page, request) => this.o.rest.issues.listComments({ ...base, issue_number: n, page, request }), 100, 10);
+    const review = await this.pages((page, request) => this.o.rest.pulls.listReviewComments({ ...base, pull_number: n, page, request }), 100, 10);
     return [...issue, ...review].map((c) => c.body ?? "");
   }
   async createReviewComment(n: number, headSha: string, path: string, line: number, body: string) {
-    await this.r(() =>
-      this.o.rest.pulls.createReviewComment({ owner: this.owner, repo: this.repo, pull_number: n, commit_id: headSha, path, line, side: "RIGHT", body, request: this.req() }),
+    await this.w((request) =>
+      this.o.rest.pulls.createReviewComment({ owner: this.owner, repo: this.repo, pull_number: n, commit_id: headSha, path, line, side: "RIGHT", body, request }),
     );
   }
   async createIssueComment(n: number, body: string) {
-    await this.r(() => this.o.rest.issues.createComment({ owner: this.owner, repo: this.repo, issue_number: n, body, request: this.req() }));
+    await this.w((request) => this.o.rest.issues.createComment({ owner: this.owner, repo: this.repo, issue_number: n, body, request }));
   }
 }
 

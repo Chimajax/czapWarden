@@ -16,9 +16,9 @@ export interface ChatClient {
   };
 }
 
-export function makeClient(baseURL: string, apiKey: string): ChatClient {
+export function makeClient(baseURL: string, apiKey: string, timeoutMs = 90_000): ChatClient {
   // No provider-specific features: plain chat completions against any compatible endpoint.
-  return new OpenAI({ baseURL, apiKey, maxRetries: 2, timeout: 90_000 }) as unknown as ChatClient;
+  return new OpenAI({ baseURL, apiKey, maxRetries: 3, timeout: timeoutMs }) as unknown as ChatClient;
 }
 
 /** Pull the JSON object out of a reply that may have fences or stray prose. */

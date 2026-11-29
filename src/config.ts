@@ -10,6 +10,8 @@ const schema = z.object({
   LLM_MODEL: z.string().trim().default(""),
   GITHUB_TOKEN: z.string().trim().default(""),
   GITHUB_REPO: z.string().trim().default(""),
+  GITHUB_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30_000),
+  LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).default(90_000),
   MAX_TOKENS_PER_RUN: z.coerce.number().int().positive().default(60000),
   MAX_RUNS_PER_HOUR: z.coerce.number().int().positive().default(10),
   SANDBOX_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(240),
