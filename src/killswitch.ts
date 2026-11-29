@@ -49,6 +49,10 @@ export class KillSwitch {
       throw new KilledError(where);
     }
   }
+  /** In-process trigger (Ctrl-C / SIGTERM). Same effect as the file flag. */
+  trigger(): void {
+    this.ctl.abort();
+  }
   watch(intervalMs = 250): void {
     this.timer = setInterval(() => {
       if (existsSync(this.file)) this.ctl.abort();

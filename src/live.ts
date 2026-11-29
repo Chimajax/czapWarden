@@ -1,0 +1,28 @@
+import { LlmAnalyzer, makeClient } from "./analyzer/llm.js";
+import { Config, secretValues } from "./config.js";
+import { OctokitApi } from "./github/api.js";
+import { GitHubReviewer } from "./github/reviewer.js";
+import { GitHubSource } from "./github/source.js";
+import type { KillSwitch } from "./killswitch.js";
+import { newRunId } from "./orchestrator.js";
+import type { PollerDeps } from "./poller.js";
+import { TraceWriter } from "./trace/index.js";
+
+/** Wires live mode: real GitHub (comment-only), real LLM (no tools). */
+export function buildLive(cfg: Config, kill: KillSwitch): PollerDeps {
+  const secrets = secretValues(cfg);
+  const session = new TraceWriter(cfg.TRACE_DIR, newRunId("session"), secrets);
+  const api = new OctokitApi(cfg.GITHUB_TOKEN, cfg.GITHUB_REPO, kill.signal, (attempt, e) =>
+    session.emit({ type: "retry", where: "github", attempt, message: e instanceof Error ? e.message : String(e) }),
+  );
+  const client = makeClient(cfg.LLM_BASE_URL, cfg.LLM_API_KEY);
+  return {
+    cfg,
+    kill,
+    session,
+    source: new GitHubSource(api),
+    makeReviewer: (pr, sha) => new GitHubReviewer(api, pr, sha),
+    makeAnalyzer: (trace) => new LlmAnalyzer({ client, model: cfg.LLM_MODEL, maxTokensPerRun: cfg.MAX_TOKENS_PER_RUN, signal: kill.signal, trace }),
+    newTrace: (label) => new TraceWriter(cfg.TRACE_DIR, newRunId(label), secrets),
+  };
+}

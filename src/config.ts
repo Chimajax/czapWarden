@@ -13,6 +13,7 @@ const schema = z.object({
   MAX_RUNS_PER_HOUR: z.coerce.number().int().positive().default(10),
   SANDBOX_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(240),
   MAX_DIFF_BYTES: z.coerce.number().int().positive().default(200_000),
+  POLL_INTERVAL_SECONDS: z.coerce.number().int().min(5).default(30),
   MOCK_STEP_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
   KILL_FILE: z.string().default(".KILL"),
   TRACE_DIR: z.string().default("traces"),

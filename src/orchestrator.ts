@@ -9,11 +9,15 @@ import { TraceWriter } from "./trace/index.js";
 
 export interface Reviewer {
   /** Comment-only. There is deliberately no approve/merge/push method. */
-  postComment(body: string, at?: { file: string; line: number }): Promise<void>;
+  postComment(body: string, at?: { file: string; line: number }): Promise<void | "duplicate">;
 }
 
 /** A single comment the platform refused (e.g. 422 line not in diff). Run continues. */
-export class PostRejectedError extends Error {}
+export class PostRejectedError extends Error {
+  readonly postRejected = true as const;
+}
+export const isPostRejected = (e: unknown): e is PostRejectedError =>
+  e instanceof PostRejectedError || (typeof e === "object" && e !== null && (e as { postRejected?: unknown }).postRejected === true);
 
 export interface RunDeps {
   cfg: Config;
@@ -53,7 +57,7 @@ export async function runReview(d: RunDeps): Promise<RunStatus> {
     kill.check("analyze");
     t.emit({ type: "step_start", step: "analyze" });
     const { analysis, tokens, parsed } = await d.analyzer.analyze(d.input);
-    t.emit({ type: "llm_call", tokens, parsed });
+    t.emit({ type: "step_end", step: "analyze", tokens, parsed });
     if (!parsed) t.emit({ type: "not_reviewed", reason: "analysis-unparseable" });
     if (tokens > cfg.MAX_TOKENS_PER_RUN) {
       t.emit({ type: "limit_hit", limit: "MAX_TOKENS_PER_RUN", tokens });
@@ -99,10 +103,10 @@ export async function runReview(d: RunDeps): Promise<RunStatus> {
       if (all.length) t.emit({ type: "post_warn", kinds: [...new Set(all.map((h) => h.kind))], at: p.at ?? "summary" });
       if (clean.changes.length) t.emit({ type: "sanitized", changes: clean.changes, at: p.at ?? "summary" });
       try {
-        await d.reviewer.postComment(clean.text, p.at);
-        t.emit({ type: "post", at: p.at ?? "summary", chars: clean.text.length });
+        const r = await d.reviewer.postComment(clean.text, p.at);
+        t.emit(r === "duplicate" ? { type: "skip", reason: "duplicate-comment", at: p.at ?? "summary" } : { type: "post", at: p.at ?? "summary", chars: clean.text.length });
       } catch (e) {
-        if (!(e instanceof PostRejectedError) || ++rejected > 3) throw e;
+        if (!isPostRejected(e) || ++rejected > 3) throw e;
         t.emit({ type: "post_failed", at: p.at ?? "summary", message: e.message });
       }
     }
