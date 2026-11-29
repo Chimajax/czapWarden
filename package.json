@@ -4,7 +4,9 @@
   "description": "A Solidity pull-request reviewer you can walk away from.",
   "license": "MIT",
   "type": "module",
-  "bin": { "czap": "dist/index.js" },
+  "bin": {
+    "czap": "dist/index.js"
+  },
   "scripts": {
     "start": "tsx src/index.ts mock",
     "czap": "tsx src/index.ts",
@@ -12,7 +14,11 @@
     "typecheck": "tsc -p . --noEmit",
     "test": "vitest run"
   },
-  "dependencies": { "zod": "^3.23.8" },
+  "dependencies": {
+    "@octokit/rest": "^22.0.1",
+    "openai": "^7.65.0",
+    "zod": "^3.23.8"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
