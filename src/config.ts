@@ -18,6 +18,12 @@ const schema = z.object({
   MAX_DIFF_BYTES: z.coerce.number().int().positive().default(200_000),
   POLL_INTERVAL_SECONDS: z.coerce.number().int().min(5).default(30),
   MOCK_STEP_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
+  SANDBOX_IMAGE: z.string().trim().default("czapwarden-sandbox:latest"),
+  SANDBOX_SELFTEST_IMAGE: z.string().trim().default("busybox:stable"),
+  SANDBOX_MEMORY: z.string().trim().regex(/^[1-9][0-9]*[mg]$/, "like 2g or 512m").default("2g"),
+  SANDBOX_CPUS: z.string().trim().regex(/^[0-9]+(\.[0-9]+)?$/, "like 2 or 1.5").default("2"),
+  SANDBOX_PIDS: z.coerce.number().int().min(16).max(4096).default(256),
+  SANDBOX_OUTPUT_LIMIT_BYTES: z.coerce.number().int().min(1024).default(262_144),
   KILL_FILE: z.string().trim().default(".KILL"),
   TRACE_DIR: z.string().trim().default("traces"),
 });

@@ -8,6 +8,7 @@ import { runDoctor } from "./doctor.js";
 import { newRunId, Reviewer, runReview } from "./orchestrator.js";
 import { pollLoop, reviewOnce } from "./poller.js";
 import { TraceWriter } from "./trace/index.js";
+import { DockerRunner, killAllSandboxes } from "./sandbox/docker.js";
 import { watch } from "./watch.js";
 
 const HELP = `czap <command>
@@ -15,6 +16,7 @@ const HELP = `czap <command>
   run            live: poll the configured repo forever, review new PR heads
   review-once    live: one polling pass, then exit
   doctor         check config, network, Docker, kill file (writes nothing, prints no secrets)
+  sandbox-selftest [seconds]  run a plain sleep container in the locked-down sandbox (kill-hook proof)
   watch          pretty-print the newest trace live (read-only)
   kill           write the kill flag; any running agent stops at once`;
 
@@ -69,6 +71,36 @@ async function live(once: boolean): Promise<number> {
   return r === "killed" ? 130 : 1; // always non-zero when stopped (AGENT.md §6.6)
 }
 
+/** Kill-hook proof: a plain `sleep` in the real sandbox flags. `czap kill` must stop it within seconds. */
+async function selftest(seconds: number): Promise<number> {
+  const cfg = offlineConfig();
+  const trace = new TraceWriter(cfg.TRACE_DIR, newRunId("selftest"), secretValues(cfg));
+  const kill = armKill(cfg.KILL_FILE);
+  const runner = new DockerRunner({
+    image: cfg.SANDBOX_SELFTEST_IMAGE, memory: cfg.SANDBOX_MEMORY, cpus: cfg.SANDBOX_CPUS, pids: cfg.SANDBOX_PIDS, outputLimitBytes: cfg.SANDBOX_OUTPUT_LIMIT_BYTES,
+  });
+  const runId = `selftest-${Date.now().toString(36)}`;
+  trace.emit({ type: "run_start", mode: "selftest", image: cfg.SANDBOX_SELFTEST_IMAGE });
+  trace.emit({ type: "tool_run", tool: "selftest-sleep", container: `czap-${runId}`, seconds });
+  console.log(`container czap-${runId}: sleeping ${seconds}s (run \`czap kill\` in another terminal)`);
+  const t0 = Date.now();
+  try {
+    const r = await runner.run({ runId, command: "selftest-sleep", seconds, timeoutSeconds: cfg.SANDBOX_TIMEOUT_SECONDS }, kill.signal);
+    trace.emit({ type: "tool_run", tool: "selftest-sleep", container: r.containerName, exitCode: r.exitCode, killed: r.killed, timedOut: r.timedOut, ms: r.durationMs });
+    if (r.killed) trace.emit({ type: "kill", where: "sandbox" });
+    trace.emit({ type: "run_end", status: r.killed ? "killed" : r.timedOut ? "limit" : r.exitCode === 0 ? "completed" : "error" });
+    console.log(`sandbox ${r.killed ? "KILLED" : r.timedOut ? "TIMED OUT" : `exit ${r.exitCode}`} after ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    return r.exitCode === 0 && !r.killed && !r.timedOut ? 0 : 1;
+  } catch (e) {
+    trace.emit({ type: "error", message: e instanceof Error ? e.message : String(e) });
+    trace.emit({ type: "run_end", status: "error" });
+    console.error(`selftest failed: ${e instanceof Error ? e.message : String(e)}`);
+    return 1;
+  } finally {
+    kill.stop();
+  }
+}
+
 async function main(): Promise<number> {
   const [cmd = "mock"] = process.argv.slice(2);
   if (!loadDotEnv() && (cmd === "run" || cmd === "review-once"))
@@ -81,9 +113,15 @@ async function main(): Promise<number> {
       const cfg = offlineConfig();
       trip(cfg.KILL_FILE);
       console.log(`kill flag written: ${cfg.KILL_FILE}`);
+      // Also stop any sandbox container directly: docker kill BY NAME. Works even if the agent is wedged.
+      const k = await killAllSandboxes();
+      for (const n of k.killed) console.log(`docker kill ${n}: done`);
+      for (const e of k.errors) console.log(`note: ${e}`);
+      if (!k.killed.length && !k.errors.length) console.log("no sandbox containers running");
       return 0;
     }
     case "doctor": return runDoctor();
+    case "sandbox-selftest": return selftest(Number(process.argv[3] ?? 120));
     case "watch": {
       const ctl = new AbortController();
       process.on("SIGINT", () => ctl.abort());
