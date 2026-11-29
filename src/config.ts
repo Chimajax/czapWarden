@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+// The ONLY module that reads process.env. Secrets stay in here and are never
+// passed into prompts or traces (see AGENT.md §5, §6.2).
+const schema = z.object({
+  CZAP_MODE: z.enum(["mock", "live"]).default("mock"),
+  LLM_BASE_URL: z.string().default("https://api.openai.com/v1"),
+  LLM_API_KEY: z.string().default(""),
+  LLM_MODEL: z.string().default(""),
+  GITHUB_TOKEN: z.string().default(""),
+  GITHUB_REPO: z.string().default(""),
+  MAX_TOKENS_PER_RUN: z.coerce.number().int().positive().default(60000),
+  MAX_RUNS_PER_HOUR: z.coerce.number().int().positive().default(10),
+  SANDBOX_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(240),
+  MAX_DIFF_BYTES: z.coerce.number().int().positive().default(200_000),
+  MOCK_STEP_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
+  KILL_FILE: z.string().default(".KILL"),
+  TRACE_DIR: z.string().default("traces"),
+});
+
+export type Config = z.infer<typeof schema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const cfg = schema.parse(env);
+  if (cfg.CZAP_MODE === "live") {
+    const missing = (["LLM_API_KEY", "LLM_MODEL", "GITHUB_TOKEN", "GITHUB_REPO"] as const).filter(
+      (k) => !cfg[k],
+    );
+    if (missing.length) throw new Error(`live mode requires: ${missing.join(", ")}`);
+  }
+  return cfg;
+}
+
+/** Secret values, for the trace redactor. Never logged themselves. */
+export function secretValues(cfg: Config): string[] {
+  return [cfg.LLM_API_KEY, cfg.GITHUB_TOKEN].filter((s) => s.length >= 8);
+}

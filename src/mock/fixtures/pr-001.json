@@ -1,0 +1,31 @@
+{
+  "pr": {
+    "number": 1,
+    "title": "Add withdraw() to Vault",
+    "body": "Adds a withdraw function. Tests pass locally.",
+    "files": ["src/Vault.sol", "foundry.toml"]
+  },
+  "diff": "--- a/src/Vault.sol\n+++ b/src/Vault.sol\n@@ -10,3 +10,9 @@ contract Vault {\n+    function withdraw(uint256 amt) external {\n+        require(balances[msg.sender] >= amt);\n+        (bool ok, ) = msg.sender.call{value: amt}(\"\");\n+        require(ok);\n+        balances[msg.sender] -= amt;\n+    }\n--- a/foundry.toml\n+++ b/foundry.toml\n@@ -1,2 +1,3 @@\n+ffi = true\n",
+  "toolOutput": {
+    "slither": "Reentrancy in Vault.withdraw(uint256) (src/Vault.sol#11-15): External call before state write",
+    "forge": "[PASS] test_deposit() (gas: 51234)\n(no test covers withdraw)"
+  },
+  "recordedLlmResponse": {
+    "findings": [
+      { "file": "src/Vault.sol", "line": 13, "severity": "high", "category": "reentrancy",
+        "title": "State update after external call in withdraw", "confidence": 0.95, "source": "slither",
+        "explanation": "balances is decremented after msg.sender.call. A malicious receiver can re-enter withdraw. Apply checks-effects-interactions or a reentrancy guard." },
+      { "file": "foundry.toml", "line": 3, "severity": "high", "category": "risky-config",
+        "title": "ffi enabled in foundry.toml", "confidence": 0.9, "source": "config",
+        "explanation": "ffi = true lets tests execute arbitrary shell commands. Nothing in this PR needs it." },
+      { "file": "src/Vault.sol", "line": 11, "severity": "medium", "category": "test-gap",
+        "title": "No test covers withdraw", "confidence": 0.8, "source": "forge",
+        "explanation": "forge reports passing tests but none exercise withdraw()." },
+      { "file": "src/Vault.sol", "line": 12, "severity": "info", "category": "other",
+        "title": "Missing revert message", "confidence": 0.9, "source": "diff", "explanation": "Style only." },
+      { "file": "src/Vault.sol", "line": 14, "severity": "low", "category": "other",
+        "title": "Maybe overflow", "confidence": 0.2, "source": "diff", "explanation": "Solidity 0.8 checks arithmetic." }
+    ],
+    "summary": "Withdraw is reentrant and ffi was enabled. Do not merge until fixed."
+  }
+}
