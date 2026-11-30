@@ -12,7 +12,8 @@
     "czap": "tsx src/index.ts",
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "trap-pack": "tsx tests/trap-pack/run.ts"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",

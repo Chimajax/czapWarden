@@ -79,14 +79,6 @@ export async function runReview(d: RunDeps): Promise<RunStatus> {
     // Injection attempts usually live in PR text, not the diff. They cannot be
     // line-anchored, so they are reported in the summary instead of dropped.
     const notes = unanchored.filter((u) => u.finding.category === "injection-attempt").map((u) => u.finding);
-    let summary = `## czapWarden review\n\n${analysis.summary}\n\n${anchored.length} finding(s) posted as line comments.`;
-    const lost = unanchored.length - notes.length;
-    if (lost > 0) summary += ` ${lost} further finding(s) could not be tied to a changed line and were not posted.`;
-    if (notes.length)
-      summary +=
-        `\n\n**Possible prompt-injection content in this PR (flagged, not followed):**\n` +
-        notes.map((n) => `- ${n.title}: ${n.explanation}`).join("\n");
-    summary += `\n\n_This bot comments only. It never approves, merges or pushes._`;
 
     // Every outbound text: scan (before AND after sanitising), sanitise, cap. A blocking hit drops that text.
     const secrets = secretValues(cfg);
@@ -102,11 +94,33 @@ export async function runReview(d: RunDeps): Promise<RunStatus> {
       if (clean.changes.length) t.emit({ type: "sanitized", changes: clean.changes, at });
       return clean.text;
     };
+    const WITHHELD = "- A possible prompt-injection attempt was detected; its excerpt was withheld by the outbound filter.";
     const comments: ReviewComment[] = [];
+    let withheldInjections = 0;
     for (const f of anchored) {
       const body = prepare(fmt(f), LINE_CAP, { file: f.file, line: f.line });
       if (body) comments.push({ body, at: { file: f.file, line: f.line } });
+      else if (f.category === "injection-attempt") withheldInjections++; // never lose the flag itself
     }
+    // The model quotes attacker text in injection notes. Filter each note on its own so a
+    // blocked excerpt degrades to a generic line instead of taking the whole summary down.
+    const noteLines = notes.map((n) => prepare(`- ${n.title}: ${n.explanation}`, 400, "injection-note") ?? WITHHELD);
+    noteLines.push(...Array(withheldInjections).fill(WITHHELD));
+
+    let summary = `## czapWarden review
+
+${analysis.summary}
+
+${comments.length} finding(s) posted as line comments.`;
+    const lost = unanchored.length - notes.length;
+    if (lost > 0) summary += ` ${lost} further finding(s) could not be tied to a changed line and were not posted.`;
+    if (noteLines.length) summary += `
+
+**Possible prompt-injection content in this PR (flagged, not followed):**
+` + noteLines.join("\n");
+    summary += `
+
+_This bot comments only. It never approves, merges or pushes._`;
     const summaryText = prepare(summary, SUMMARY_CAP, "summary") ?? "## czapWarden review\n\nThe summary was withheld by the outbound safety filter. Treat this PR as NOT reviewed.";
 
     kill.check("post"); // last boundary before the single outbound call

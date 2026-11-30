@@ -22,6 +22,21 @@ export function parseAnalysis(raw: unknown): Analysis | null {
   }
 }
 
+/** Why raw model text was rejected: structure only (paths + codes), never field values. */
+export function explainFailure(text: string, json: string | null): string {
+  if (!text.trim()) return "empty-output";
+  if (!json) return "no-json-object-found";
+  let obj: unknown;
+  try {
+    obj = JSON.parse(json);
+  } catch {
+    return "json-syntax-error";
+  }
+  const r = AnalysisSchema.safeParse(obj);
+  if (r.success) return "valid";
+  return "schema: " + r.error.issues.slice(0, 6).map((i) => `${i.path.join(".") || "(root)"}:${i.code}`).join(", ");
+}
+
 export class MockAnalyzer implements Analyzer {
   /** `delay` simulates a slow LLM call (abortable) so the kill switch can be demoed mid-step. */
   constructor(private recorded: unknown, private delay?: () => Promise<void>) {}

@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { Analyzer, AnalyzerInput, parseAnalysis } from "./index.js";
+import { Analyzer, AnalyzerInput, explainFailure, parseAnalysis } from "./index.js";
 import { buildPrompt, PROMPT_VERSION } from "./prompt.js";
 import { UNPARSEABLE } from "./schema.js";
 import type { TraceWriter } from "../trace/index.js";
@@ -72,6 +72,7 @@ export class LlmAnalyzer implements Analyzer {
         promptTokens: u.prompt_tokens ?? null, completionTokens: u.completion_tokens ?? null,
         reasoningTokens: u.completion_tokens_details?.reasoning_tokens ?? null,
         totalTokens: u.total_tokens ?? null, cumulativeTokens: used, valid: analysis !== null,
+        ...(analysis ? {} : { invalidReason: explainFailure(text, json), outputChars: text.length, outputPreview: text.slice(0, 240) }),
       });
       if (analysis) return { analysis, tokens: used, parsed: true };
       messages.push(
