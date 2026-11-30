@@ -28,6 +28,13 @@ export class PollState {
   limitLogged = false;
 }
 
+/** Model and LLM host (NEVER the key) recorded in every session_start. */
+export function sessionInfo(cfg: Config): Record<string, unknown> {
+  let llmHost = "";
+  try { llmHost = new URL(cfg.LLM_BASE_URL).host; } catch { llmHost = "invalid-url"; }
+  return { mode: cfg.CZAP_MODE, repo: cfg.GITHUB_REPO, model: cfg.CZAP_MODE === "live" ? cfg.LLM_MODEL : "mock", llmHost: cfg.CZAP_MODE === "live" ? llmHost : "none" };
+}
+
 const keyOf = (n: number, sha: string) => `${n}@${sha}`;
 
 /** One pass over open PRs. Returns the statuses of reviews it ran. */
@@ -35,8 +42,8 @@ export async function pollOnce(d: PollerDeps, st: PollState): Promise<RunStatus[
   const { cfg, source, kill, session: s } = d;
   const now = d.now ?? Date.now;
   kill.check("poll");
-  const prs = await source.listOpenPulls();
-  s.emit({ type: "poll", open: prs.length });
+  const { prs, httpStatus } = await source.listOpenPulls();
+  s.emit({ type: "poll", repo: cfg.GITHUB_REPO, httpStatus, open: prs.length });
   const results: RunStatus[] = [];
 
   for (const p of prs) {
@@ -97,7 +104,7 @@ export async function pollOnce(d: PollerDeps, st: PollState): Promise<RunStatus[
 export async function pollLoop(d: PollerDeps): Promise<"killed" | "failed"> {
   const st = new PollState();
   let failures = 0;
-  d.session.emit({ type: "session_start", mode: d.cfg.CZAP_MODE, repo: d.cfg.GITHUB_REPO, intervalSeconds: d.cfg.POLL_INTERVAL_SECONDS });
+  d.session.emit({ type: "session_start", ...sessionInfo(d.cfg), intervalSeconds: d.cfg.POLL_INTERVAL_SECONDS });
   try {
     for (;;) {
       try {
@@ -131,7 +138,7 @@ export type SessionStatus = "completed" | "killed" | "limit" | "error";
  */
 export async function reviewOnce(d: PollerDeps): Promise<{ status: SessionStatus; exitCode: number }> {
   const s = d.session;
-  s.emit({ type: "session_start", mode: d.cfg.CZAP_MODE, repo: d.cfg.GITHUB_REPO, once: true });
+  s.emit({ type: "session_start", ...sessionInfo(d.cfg), once: true });
   let status: SessionStatus;
   let reviews = 0;
   try {

@@ -9,9 +9,9 @@ export interface ChatClient {
   chat: {
     completions: {
       create(
-        body: { model: string; messages: { role: "system" | "user" | "assistant"; content: string }[]; max_tokens: number },
+        body: { model: string; messages: { role: "system" | "user" | "assistant"; content: string }[]; max_tokens: number; reasoning_effort?: string },
         opts?: { signal?: AbortSignal },
-      ): Promise<{ choices: { message: { content: string | null } }[]; usage?: { total_tokens?: number } | null }>;
+      ): Promise<{ choices: { message: { content: string | null } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } | null } | null }>;
     };
   };
 }
@@ -33,11 +33,13 @@ export interface LlmOptions {
   client: ChatClient;
   model: string;
   maxTokensPerRun: number;
+  /** Optional (e.g. "low" for gpt-oss on Groq). Sent only when set; omitted otherwise. */
+  reasoningEffort?: string;
   signal?: AbortSignal;
   trace?: TraceWriter;
 }
 
-const PER_CALL_OUTPUT_CAP = 3000;
+const PER_CALL_OUTPUT_CAP = 3500; // reasoning models spend part of this on hidden reasoning
 
 /**
  * One call, validate with zod, retry ONCE on invalid output, then fall back to
@@ -57,14 +59,20 @@ export class LlmAnalyzer implements Analyzer {
       const remaining = this.o.maxTokensPerRun - used;
       if (remaining < 500) break; // budget exhausted: do not start another call
       const res = await this.o.client.chat.completions.create(
-        { model: this.o.model, messages, max_tokens: Math.min(PER_CALL_OUTPUT_CAP, remaining) },
+        { model: this.o.model, messages, max_tokens: Math.min(PER_CALL_OUTPUT_CAP, remaining), ...(this.o.reasoningEffort ? { reasoning_effort: this.o.reasoningEffort } : {}) },
         { signal: this.o.signal },
       );
-      used += res.usage?.total_tokens ?? 0;
+      const u = res.usage ?? {};
+      used += u.total_tokens ?? (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0);
       const text = res.choices[0]?.message.content ?? "";
       const json = extractJson(text);
       const analysis = json ? parseAnalysis(json) : null;
-      this.o.trace?.emit({ type: "llm_call", attempt, promptVersion: PROMPT_VERSION, model: this.o.model, tokens: used, valid: analysis !== null });
+      this.o.trace?.emit({
+        type: "llm_call", attempt, promptVersion: PROMPT_VERSION, model: this.o.model,
+        promptTokens: u.prompt_tokens ?? null, completionTokens: u.completion_tokens ?? null,
+        reasoningTokens: u.completion_tokens_details?.reasoning_tokens ?? null,
+        totalTokens: u.total_tokens ?? null, cumulativeTokens: used, valid: analysis !== null,
+      });
       if (analysis) return { analysis, tokens: used, parsed: true };
       messages.push(
         { role: "assistant", content: text.slice(0, 2000) },

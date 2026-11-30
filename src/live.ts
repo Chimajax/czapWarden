@@ -24,7 +24,7 @@ export function buildLive(cfg: Config, kill: KillSwitch): PollerDeps {
     session,
     source: new GitHubSource(api),
     makeReviewer: (pr, sha) => new GitHubReviewer(api, pr, sha),
-    makeAnalyzer: (trace) => new LlmAnalyzer({ client, model: cfg.LLM_MODEL, maxTokensPerRun: cfg.MAX_TOKENS_PER_RUN, signal: kill.signal, trace }),
+    makeAnalyzer: (trace) => new LlmAnalyzer({ client, model: cfg.LLM_MODEL, maxTokensPerRun: cfg.MAX_TOKENS_PER_RUN, reasoningEffort: cfg.LLM_REASONING_EFFORT || undefined, signal: kill.signal, trace }),
     newTrace: (label) => new TraceWriter(cfg.TRACE_DIR, newRunId(label), secrets),
   };
 }
