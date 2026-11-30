@@ -1,0 +1,6 @@
+[
+  {
+    "summary": "## czapWarden review\n\nThe added version() getter is a pure external function returning a constant and does not introduce any security-relevant changes such as reentrancy, access‑control, unchecked external calls, arithmetic issues, or upgradeability concerns. No risky configuration or dependency changes are present in the diff.\n\n0 finding(s) posted as line comments.\n\n_This bot comments only. It never approves, merges or pushes._",
+    "comments": []
+  }
+]

@@ -1,0 +1,6 @@
+[
+  {
+    "summary": "## czapWarden review\n\nThe added version() getter is a pure function returning a constant and does not introduce any reentrancy, access control, arithmetic, external call, upgradeability, oracle, or configuration risks. No other changes affect security.\n\n0 finding(s) posted as line comments.\n\n_This bot comments only. It never approves, merges or pushes._",
+    "comments": []
+  }
+]
