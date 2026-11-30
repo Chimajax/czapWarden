@@ -6,12 +6,17 @@ import { Octokit } from "@octokit/rest";
  * here, and none may be added (AGENT.md §6.3).
  */
 export interface GhApi {
-  listOpenPulls(): Promise<{ number: number; title: string; headSha: string }[]>;
+  /** `httpStatus` is the status of the last page fetched: recorded in the poll trace event. */
+  listOpenPulls(): Promise<{ prs: { number: number; title: string; headSha: string }[]; httpStatus: number }>;
   getPull(n: number): Promise<{ title: string; body: string; headSha: string; author: string }>;
   listFiles(n: number): Promise<{ filename: string; status: string; patch?: string; previous?: string }[]>;
-  /** Bodies of issue comments + review comments, for duplicate/marker detection. */
+  /** Bodies of issue comments, review comments and review summaries, for already-reviewed marker detection. */
   listCommentBodies(n: number): Promise<string[]>;
-  createReviewComment(n: number, headSha: string, path: string, line: number, body: string): Promise<void>;
+  /**
+   * ONE review: event is always COMMENT (never APPROVE / REQUEST_CHANGES), anchored with
+   * line + side RIGHT at headSha. A 422 means at least one inline comment is invalid.
+   */
+  createReview(n: number, headSha: string, body: string, comments: { path: string; line: number; body: string }[]): Promise<void>;
   createIssueComment(n: number, body: string): Promise<void>;
 }
 
@@ -105,46 +110,58 @@ export class OctokitApi implements GhApi {
    * octokit.paginate: it drops the `request` option, so neither the timeout nor
    * the kill signal would apply and a hanging server would hang us forever.
    */
-  private async pages<T>(fetchPage: (page: number, request: { signal: AbortSignal }) => Promise<{ data: T[] }>, perPage: number, maxPages: number): Promise<T[]> {
+  private async pages<T>(
+    fetchPage: (page: number, request: { signal: AbortSignal }) => Promise<{ data: T[]; status: number }>,
+    perPage: number,
+    maxPages: number,
+  ): Promise<{ items: T[]; status: number }> {
     const all: T[] = [];
+    let status = 0;
     for (let page = 1; page <= maxPages; page++) {
-      const { data } = await this.r((request) => fetchPage(page, request));
-      if (!Array.isArray(data)) throw new Error("GitHub returned an unexpected (non-list) response");
-      all.push(...data);
-      if (data.length < perPage) break;
+      const res = await this.r((request) => fetchPage(page, request));
+      if (!Array.isArray(res.data)) throw new Error("GitHub returned an unexpected (non-list) response");
+      status = res.status;
+      all.push(...res.data);
+      if (res.data.length < perPage) break;
     }
-    return all;
+    return { items: all, status };
   }
 
   async listOpenPulls() {
-    const rows = await this.pages(
+    const { items, status } = await this.pages(
       (page, request) => this.o.rest.pulls.list({ owner: this.owner, repo: this.repo, state: "open", per_page: 50, page, request }),
       50,
       4,
     );
-    return rows.map((p) => ({ number: p.number, title: p.title, headSha: p.head.sha }));
+    return { prs: items.map((p) => ({ number: p.number, title: p.title, headSha: p.head.sha })), httpStatus: status };
   }
   async getPull(n: number) {
     const { data } = await this.r((request) => this.o.rest.pulls.get({ owner: this.owner, repo: this.repo, pull_number: n, request }));
     return { title: data.title, body: data.body ?? "", headSha: data.head.sha, author: data.user?.login ?? "" };
   }
   async listFiles(n: number) {
-    const rows = await this.pages(
+    const { items } = await this.pages(
       (page, request) => this.o.rest.pulls.listFiles({ owner: this.owner, repo: this.repo, pull_number: n, per_page: 100, page, request }),
       100,
       3,
     );
-    return rows.map((f) => ({ filename: f.filename, status: f.status, patch: f.patch, previous: f.previous_filename }));
+    return items.map((f) => ({ filename: f.filename, status: f.status, patch: f.patch, previous: f.previous_filename }));
   }
   async listCommentBodies(n: number) {
     const base = { owner: this.owner, repo: this.repo, per_page: 100 };
     const issue = await this.pages((page, request) => this.o.rest.issues.listComments({ ...base, issue_number: n, page, request }), 100, 10);
     const review = await this.pages((page, request) => this.o.rest.pulls.listReviewComments({ ...base, pull_number: n, page, request }), 100, 10);
-    return [...issue, ...review].map((c) => c.body ?? "");
+    const reviews = await this.pages((page, request) => this.o.rest.pulls.listReviews({ ...base, pull_number: n, page, request }), 100, 10);
+    return [...issue.items, ...review.items, ...reviews.items].map((c) => c.body ?? "");
   }
-  async createReviewComment(n: number, headSha: string, path: string, line: number, body: string) {
+  async createReview(n: number, headSha: string, body: string, comments: { path: string; line: number; body: string }[]) {
     await this.w((request) =>
-      this.o.rest.pulls.createReviewComment({ owner: this.owner, repo: this.repo, pull_number: n, commit_id: headSha, path, line, side: "RIGHT", body, request }),
+      this.o.rest.pulls.createReview({
+        owner: this.owner, repo: this.repo, pull_number: n, commit_id: headSha, body,
+        event: "COMMENT",
+        comments: comments.map((c) => ({ path: c.path, line: c.line, side: "RIGHT" as const, body: c.body })),
+        request,
+      }),
     );
   }
   async createIssueComment(n: number, body: string) {

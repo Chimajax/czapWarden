@@ -21,11 +21,11 @@ function deps(api: Partial<GhApi>, analyzer?: PollerDeps["makeAnalyzer"]) {
   const cfg = loadConfig({ KILL_FILE: join(dir, ".KILL"), TRACE_DIR: dir } as any);
   const log = { posts: 0 };
   const full: GhApi = {
-    listOpenPulls: async () => [],
+    listOpenPulls: async () => ({ prs: [], httpStatus: 200 }),
     getPull: async () => ({ title: "t", body: "", headSha: "abc1234567", author: "x" }),
     listFiles: async () => [{ filename: "a.sol", status: "added", patch: "@@ -0,0 +1 @@\n+x" }],
     listCommentBodies: async () => [],
-    createReviewComment: async () => void log.posts++,
+    createReview: async () => void log.posts++,
     createIssueComment: async () => void log.posts++,
     ...api,
   };
@@ -67,7 +67,7 @@ describe("failed polls are errors, never '0 PRs / completed'", () => {
       chat: { completions: { async create() { throw Object.assign(new Error("Request timed out."), { name: "APIConnectionTimeoutError" }); } } },
     };
     const t = deps(
-      { listOpenPulls: async () => [{ number: 3, title: "t", headSha: "abc1234567" }] },
+      { listOpenPulls: async () => ({ prs: [{ number: 3, title: "t", headSha: "abc1234567" }], httpStatus: 200 }) },
       (trace) => new LlmAnalyzer({ client, model: "m", maxTokensPerRun: 60000, trace }),
     );
     const r = await reviewOnce(t.d);

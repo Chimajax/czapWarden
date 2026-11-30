@@ -21,7 +21,7 @@ function setup(rec: unknown, mut: (d: string) => void = () => {}) {
   const trace = new TraceWriter(dir, "r");
   const kill = new KillSwitch(cfg.KILL_FILE);
   const run = () =>
-    runReview({ cfg, input, analyzer: new MockAnalyzer(rec), reviewer: { postComment: async (b) => void posts.push(b) }, kill, trace });
+    runReview({ cfg, input, analyzer: new MockAnalyzer(rec), reviewer: { postReview: async (r) => { posts.push(...r.comments.map((c) => c.body), r.summary); return { mode: "review" as const, inline: r.comments.length, dropped: 0 }; } }, kill, trace });
   return { posts, run, trace };
 }
 const events = (p: string) => readFileSync(p, "utf8").trim().split("\n").map((l) => JSON.parse(l));

@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,6 @@ import { classify, relevant } from "../../src/github/relevance.js";
 import { GitHubReviewer } from "../../src/github/reviewer.js";
 import { buildDiff, GitHubSource, SUMMARY_MARKER } from "../../src/github/source.js";
 import { KillSwitch } from "../../src/killswitch.js";
-import { isPostRejected } from "../../src/orchestrator.js";
 import { pollOnce, PollState, type PollerDeps } from "../../src/poller.js";
 import { TraceWriter } from "../../src/trace/index.js";
 import { MockAnalyzer } from "../../src/analyzer/index.js";
@@ -98,11 +97,11 @@ describe("relevance and diff building", () => {
 function fakeApi(over: Partial<GhApi> = {}) {
   const log = { review: [] as any[], issue: [] as string[] };
   const api: GhApi = {
-    listOpenPulls: async () => [],
+    listOpenPulls: async () => ({ prs: [], httpStatus: 200 }),
     getPull: async () => ({ title: "t", body: "", headSha: "abc1234567890", author: "x" }),
     listFiles: async () => [],
     listCommentBodies: async () => [],
-    createReviewComment: async (n, sha, path, line, body) => void log.review.push({ n, sha, path, line, body }),
+    createReview: async (n, sha, body, comments) => void log.review.push({ n, sha, body, comments }),
     createIssueComment: async (_n, body) => void log.issue.push(body),
     ...over,
   };
@@ -110,33 +109,42 @@ function fakeApi(over: Partial<GhApi> = {}) {
 }
 
 describe("GitHub reviewer", () => {
-  it("posts anchored line comments at the head sha with a hidden marker", async () => {
+  const post = { summary: "sum", comments: [{ body: "finding", at: { file: "a.sol", line: 3 } }] };
+  it("ONE review call: event COMMENT semantics, line + side RIGHT inputs, summary + marker in the body", async () => {
     const { api, log } = fakeApi();
-    await new GitHubReviewer(api, 7, "abc1234567890").postComment("body", { file: "a.sol", line: 3 });
-    expect(log.review[0]).toMatchObject({ n: 7, sha: "abc1234567890", path: "a.sol", line: 3 });
-    expect(log.review[0].body).toContain("czapwarden:c");
+    const r = await new GitHubReviewer(api, 7, "abc1234567890").postReview(post);
+    expect(r).toEqual({ mode: "review", inline: 1, dropped: 0 });
+    expect(log.review).toHaveLength(1);
+    expect(log.review[0]).toMatchObject({ n: 7, sha: "abc1234567890", comments: [{ path: "a.sol", line: 3, body: "finding" }] });
+    expect(log.review[0].body).toContain(SUMMARY_MARKER("abc1234567890"));
+    expect(log.issue).toHaveLength(0);
   });
-  it("skips a comment already posted (restart after kill)", async () => {
-    const first = fakeApi();
-    await new GitHubReviewer(first.api, 7, "abc1234567890").postComment("body", { file: "a.sol", line: 3 });
-    const second = fakeApi({ listCommentBodies: async () => [first.log.review[0].body] });
-    const r = await new GitHubReviewer(second.api, 7, "abc1234567890").postComment("body", { file: "a.sol", line: 3 });
-    expect(r).toBe("duplicate");
-    expect(second.log.review).toHaveLength(0);
-  });
-  it("maps 422 to a non-fatal PostRejectedError", async () => {
-    const { api } = fakeApi({ createReviewComment: async () => { throw Object.assign(new Error("Unprocessable"), { status: 422 }); } });
-    await expect(new GitHubReviewer(api, 1, "s").postComment("b", { file: "a.sol", line: 1 })).rejects.toSatisfy(isPostRejected);
-  });
-  it("summary carries the marker used for already-reviewed detection", async () => {
-    const { api, log } = fakeApi();
-    await new GitHubReviewer(api, 1, "deadbeef").postComment("sum");
+  it("422: inline comments are dropped and a summary-only comment is posted", async () => {
+    const { api, log } = fakeApi({ createReview: async () => { throw Object.assign(new Error("Unprocessable Entity"), { status: 422 }); } });
+    const r = await new GitHubReviewer(api, 1, "deadbeef").postReview(post);
+    expect(r).toEqual({ mode: "summary-only", inline: 0, dropped: 1 });
+    expect(log.issue).toHaveLength(1);
+    expect(log.issue[0]).toContain("sum");
+    expect(log.issue[0]).toContain("could not be attached");
+    expect(log.issue[0]).toContain("a.sol:3");
     expect(log.issue[0]).toContain(SUMMARY_MARKER("deadbeef"));
   });
-  it("exposes no approve/merge/push surface", () => {
+  it("non-422 errors are not swallowed", async () => {
+    const { api, log } = fakeApi({ createReview: async () => { throw Object.assign(new Error("boom"), { status: 500 }); } });
+    await expect(new GitHubReviewer(api, 1, "s").postReview(post)).rejects.toThrow("boom");
+    expect(log.issue).toHaveLength(0);
+  });
+  it("422 with no inline comments is an error, not a silent summary", async () => {
+    const { api } = fakeApi({ createReview: async () => { throw Object.assign(new Error("nope"), { status: 422 }); } });
+    await expect(new GitHubReviewer(api, 1, "s").postReview({ summary: "s", comments: [] })).rejects.toThrow("nope");
+  });
+  it("exposes no approve/merge/push surface, and the source never mentions review events other than COMMENT", () => {
     const { api } = fakeApi();
-    const names = Object.keys(api).join(",");
-    expect(names).not.toMatch(/approve|merge|push|delete|update|dismiss/i);
+    expect(Object.keys(api).join(",")).not.toMatch(/approve|merge|push|delete|update|dismiss/i);
+    const raw = readFileSync("src/github/api.ts", "utf8");
+    const src = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""); // code only, not comments
+    expect(src).toContain('event: "COMMENT"');
+    expect(src).not.toMatch(/APPROVE|REQUEST_CHANGES|pulls\.merge|git\.updateRef|createCommit/);
   });
 });
 
@@ -156,7 +164,7 @@ describe("poller", () => {
     const dir = mkdtempSync(join(tmpdir(), "czap-poll-"));
     const cfg = loadConfig({ KILL_FILE: join(dir, ".KILL"), TRACE_DIR: dir, ...opts.env } as any);
     const { api, log } = fakeApi({
-      listOpenPulls: async () => [{ number: 5, title: "t", headSha: "abc1234567890" }],
+      listOpenPulls: async () => ({ prs: [{ number: 5, title: "t", headSha: "abc1234567890" }], httpStatus: 200 }),
       listFiles: async () => opts.files ?? [{ filename: "a.sol", status: "added", patch: "@@ -0,0 +1 @@\n+x" }],
       listCommentBodies: async () => opts.comments ?? [],
     });
@@ -174,7 +182,8 @@ describe("poller", () => {
     const s = setup();
     expect(await pollOnce(s.deps, s.st)).toEqual(["completed"]);
     expect(s.log.review).toHaveLength(1);
-    expect(s.log.issue).toHaveLength(1);
+    expect(s.log.review[0].comments).toHaveLength(1);
+    expect(s.log.issue).toHaveLength(0);
     expect(await pollOnce(s.deps, s.st)).toEqual([]);
   });
   it("skips PRs without Solidity or risky files", async () => {
