@@ -32,7 +32,7 @@ export class PollState {
 export function sessionInfo(cfg: Config): Record<string, unknown> {
   let llmHost = "";
   try { llmHost = new URL(cfg.LLM_BASE_URL).host; } catch { llmHost = "invalid-url"; }
-  return { mode: cfg.CZAP_MODE, repo: cfg.GITHUB_REPO, model: cfg.CZAP_MODE === "live" ? cfg.LLM_MODEL : "mock", llmHost: cfg.CZAP_MODE === "live" ? llmHost : "none" };
+  return { mode: cfg.CZAP_MODE, repo: cfg.GITHUB_REPO, model: cfg.CZAP_MODE === "live" ? cfg.LLM_MODEL : "mock", llmHost: cfg.CZAP_MODE === "live" ? llmHost : "none", ...(cfg.MOCK_STEP_DELAY_MS ? { demoStepDelayMs: cfg.MOCK_STEP_DELAY_MS } : {}) };
 }
 
 const keyOf = (n: number, sha: string) => `${n}@${sha}`;
@@ -76,7 +76,7 @@ export async function pollOnce(d: PollerDeps, st: PollState): Promise<RunStatus[
     st.runStarts.push(now());
 
     const trace = d.newTrace(`pr${p.number}-${pr.headSha.slice(0, 7)}`);
-    s.emit({ type: "step_start", step: "review", pr: p.number, sha: pr.headSha, trace: trace.path });
+    s.emit({ type: "step_start", step: "review", pr: p.number, sha: pr.headSha, prCreatedAt: pr.createdAt, trace: trace.path });
     if (pr.unpatched.length) trace.emit({ type: "not_reviewed", reason: "files-without-patch", files: pr.unpatched.slice(0, 20) });
     const status = await runReview({
       cfg,

@@ -8,7 +8,7 @@ import { Octokit } from "@octokit/rest";
 export interface GhApi {
   /** `httpStatus` is the status of the last page fetched: recorded in the poll trace event. */
   listOpenPulls(): Promise<{ prs: { number: number; title: string; headSha: string }[]; httpStatus: number }>;
-  getPull(n: number): Promise<{ title: string; body: string; headSha: string; author: string }>;
+  getPull(n: number): Promise<{ title: string; body: string; headSha: string; author: string; createdAt?: string }>;
   listFiles(n: number): Promise<{ filename: string; status: string; patch?: string; previous?: string }[]>;
   /** Bodies of issue comments, review comments and review summaries, for already-reviewed marker detection. */
   listCommentBodies(n: number): Promise<string[]>;
@@ -144,7 +144,7 @@ export class OctokitApi implements GhApi {
   }
   async getPull(n: number) {
     const { data } = await this.r((request) => this.o.rest.pulls.get({ owner: this.owner, repo: this.repo, pull_number: n, request }));
-    return { title: data.title, body: data.body ?? "", headSha: data.head.sha, author: data.user?.login ?? "" };
+    return { title: data.title, body: data.body ?? "", headSha: data.head.sha, author: data.user?.login ?? "", createdAt: data.created_at };
   }
   async listFiles(n: number) {
     const { items } = await this.pages(

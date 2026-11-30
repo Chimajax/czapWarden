@@ -7,6 +7,8 @@ export interface PrData {
   input: AnalyzerInput;
   headSha: string;
   author: string;
+  /** When the PR was opened on GitHub: lets a trace show "PR opened -> review posted". */
+  createdAt?: string;
   /** Relevant files GitHub gave no patch for (binary / too large): not analysable. */
   unpatched: string[];
   filesTotal: number;
@@ -48,6 +50,7 @@ export class GitHubSource {
     return {
       headSha: pr.headSha,
       author: pr.author,
+      createdAt: pr.createdAt,
       unpatched,
       filesTotal: files.length,
       input: { pr: { number: n, title: pr.title, body: pr.body, files: files.map((f) => f.filename) }, diff, toolOutput: {} },
