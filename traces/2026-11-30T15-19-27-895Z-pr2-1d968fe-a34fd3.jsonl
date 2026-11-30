@@ -1,0 +1,8 @@
+{"ts":"2026-11-30T15:19:27.898Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"run_start","mode":"live","pr":2}
+{"ts":"2026-11-30T15:19:27.899Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"pr_seen","title":"Remove owner check from withdrawAll function","files":["solContracts/vault.sol"],"diffBytes":393}
+{"ts":"2026-11-30T15:19:27.899Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"step_start","step":"analyze"}
+{"ts":"2026-11-30T15:19:30.772Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"llm_call","attempt":1,"promptVersion":"2026-11-29.1","model":"openai/gpt-oss-120b","promptTokens":908,"completionTokens":511,"reasoningTokens":375,"totalTokens":1419,"cumulativeTokens":1419,"valid":true}
+{"ts":"2026-11-30T15:19:30.774Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"step_end","step":"analyze","totalTokens":1419,"parsed":true}
+{"ts":"2026-11-30T15:19:30.776Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"decision","kept":1,"dropped":[],"unanchored":[]}
+{"ts":"2026-11-30T15:19:32.149Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"post","mode":"review","inline":1,"droppedInline":0,"chars":317}
+{"ts":"2026-11-30T15:19:32.150Z","run":"2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3","type":"run_end","status":"completed"}

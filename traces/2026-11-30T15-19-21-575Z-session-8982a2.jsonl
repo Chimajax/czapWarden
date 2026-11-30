@@ -1,0 +1,7 @@
+{"ts":"2026-11-30T15:19:21.592Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"session_start","mode":"live","repo":"Chimajax/czapWardenTestbed","model":"openai/gpt-oss-120b","llmHost":"api.groq.com","once":true}
+{"ts":"2026-11-30T15:19:24.469Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:19:27.896Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"step_start","step":"review","pr":2,"sha":"1d968fea34a43f76e4018d57302bb8b53773ddaa","trace":"traces\\2026-11-30T15-19-27-895Z-pr2-1d968fe-a34fd3.jsonl"}
+{"ts":"2026-11-30T15:19:32.150Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"step_end","step":"review","pr":2,"status":"completed"}
+{"ts":"2026-11-30T15:19:37.879Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"step_start","step":"review","pr":1,"sha":"622d1cf46d5e136aab746ff64272f6a7404a1ff5","trace":"traces\\2026-11-30T15-19-37-879Z-pr1-622d1cf-f8647f.jsonl"}
+{"ts":"2026-11-30T15:19:40.176Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"step_end","step":"review","pr":1,"status":"completed"}
+{"ts":"2026-11-30T15:19:40.176Z","run":"2026-11-30T15-19-21-575Z-session-8982a2","type":"session_end","status":"completed","reviews":2}
