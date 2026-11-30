@@ -175,7 +175,7 @@ export async function diagnose(o: DoctorOptions = {}): Promise<Check[]> {
   const kf = cfg?.KILL_FILE ?? (raw("KILL_FILE").trim() || ".KILL");
   if (existsSync(kf)) {
     const mins = Math.max(0, Math.round((now() - statSync(kf).mtimeMs) / 60000));
-    add("fail", "kill file", `${kf} exists (${mins} min old): every run stops immediately. Delete it if it is stale`);
+    add("fail", "kill file", `${kf} exists (${mins} min old): every run stops immediately. Remove it with "czap resume" if it is stale`);
   } else add("ok", "kill file", `${kf} not present`);
 
   return checks;

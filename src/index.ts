@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MockAnalyzer } from "./analyzer/index.js";
 import { loadConfig, loadDotEnv, secretValues } from "./config.js";
@@ -18,11 +18,14 @@ const HELP = `czap <command>
   doctor         check config, network, Docker, kill file (writes nothing, prints no secrets)
   sandbox-selftest [seconds]  run a plain sleep container in the locked-down sandbox (kill-hook proof)
   watch          pretty-print the newest trace live (read-only)
+  resume         remove the kill flag so runs can start again
   kill           write the kill flag; any running agent stops at once`;
 
 const consoleReviewer: Reviewer = {
-  async postComment(body, at) {
-    console.log(`\n--- ${at ? `${at.file}:${at.line}` : "SUMMARY"} ---\n${body}`);
+  async postReview(r) {
+    for (const c of r.comments) console.log(`\n--- ${c.at.file}:${c.at.line} ---\n${c.body}`);
+    console.log(`\n--- SUMMARY ---\n${r.summary}`);
+    return { mode: "review", inline: r.comments.length, dropped: 0 };
   },
 };
 
@@ -118,6 +121,14 @@ async function main(): Promise<number> {
       for (const n of k.killed) console.log(`docker kill ${n}: done`);
       for (const e of k.errors) console.log(`note: ${e}`);
       if (!k.killed.length && !k.errors.length) console.log("no sandbox containers running");
+      return 0;
+    }
+    case "resume": {
+      const cfg = offlineConfig();
+      if (existsSync(cfg.KILL_FILE)) {
+        rmSync(cfg.KILL_FILE, { force: true });
+        console.log(`kill flag removed: ${cfg.KILL_FILE}. Runs can start again.`);
+      } else console.log(`no kill flag at ${cfg.KILL_FILE}; nothing to do`);
       return 0;
     }
     case "doctor": return runDoctor();
