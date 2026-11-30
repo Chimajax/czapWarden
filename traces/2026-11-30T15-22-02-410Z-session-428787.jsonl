@@ -1,0 +1,123 @@
+{"ts":"2026-11-30T15:22:02.430Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"session_start","mode":"live","repo":"Chimajax/czapWardenTestbed","model":"openai/gpt-oss-120b","llmHost":"api.groq.com","intervalSeconds":15}
+{"ts":"2026-11-30T15:22:04.876Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:22:11.118Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"skip","pr":2,"sha":"1d968fea34a43f76e4018d57302bb8b53773ddaa","reason":"already-reviewed"}
+{"ts":"2026-11-30T15:22:14.291Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"skip","pr":1,"sha":"622d1cf46d5e136aab746ff64272f6a7404a1ff5","reason":"already-reviewed"}
+{"ts":"2026-11-30T15:22:33.308Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:22:52.566Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:23:09.423Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:23:26.955Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:23:52.377Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"other side closed"}
+{"ts":"2026-11-30T15:23:54.604Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:24:11.197Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:24:30.080Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:24:47.818Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:25:05.858Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:25:23.610Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:25:41.473Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:26:00.075Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:26:19.402Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:26:35.648Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:26:52.389Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:27:09.594Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:27:27.087Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:27:46.316Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:28:12.029Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"Connect Timeout Error (attempted address: api.github.com:443, timeout: 10000ms)"}
+{"ts":"2026-11-30T15:28:41.483Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:29:01.255Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:29:23.530Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:29:42.954Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:30:01.845Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:30:18.564Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:30:35.103Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:30:53.388Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:31:11.127Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:31:31.495Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:31:51.104Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:32:08.528Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:32:25.501Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:32:44.029Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:33:04.799Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:33:21.521Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:33:38.910Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:33:55.726Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:34:12.664Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:34:30.265Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:34:56.013Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"Connect Timeout Error (attempted address: api.github.com:443, timeout: 10000ms)"}
+{"ts":"2026-11-30T15:34:57.221Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":2,"delayMs":2000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:34:59.241Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":3,"delayMs":4000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:03.285Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"error","where":"poll","message":"GitHub request failed after 4 attempts: getaddrinfo ENOTFOUND api.github.com","consecutive":1}
+{"ts":"2026-11-30T15:35:18.294Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:19.312Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":2,"delayMs":2000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:21.337Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":3,"delayMs":4000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:25.359Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"error","where":"poll","message":"GitHub request failed after 4 attempts: getaddrinfo ENOTFOUND api.github.com","consecutive":2}
+{"ts":"2026-11-30T15:35:40.373Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:41.392Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":2,"delayMs":2000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:43.410Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":3,"delayMs":4000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:35:47.422Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"error","where":"poll","message":"GitHub request failed after 4 attempts: getaddrinfo ENOTFOUND api.github.com","consecutive":3}
+{"ts":"2026-11-30T15:36:02.436Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:36:03.455Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":2,"delayMs":2000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:36:05.470Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":3,"delayMs":4000,"message":"getaddrinfo ENOTFOUND api.github.com"}
+{"ts":"2026-11-30T15:36:09.476Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"error","where":"poll","message":"GitHub request failed after 4 attempts: getaddrinfo ENOTFOUND api.github.com","consecutive":4}
+{"ts":"2026-11-30T15:36:26.822Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:36:52.549Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"Connect Timeout Error (attempted address: api.github.com:443, timeout: 10000ms)"}
+{"ts":"2026-11-30T15:36:55.861Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:37:13.229Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:37:29.726Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:38:14.912Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"The operation was aborted due to timeout"}
+{"ts":"2026-11-30T15:38:18.451Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:38:35.844Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:39:03.792Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:39:31.037Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:40:02.559Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:40:22.331Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:40:38.563Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:40:58.211Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:41:14.779Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:41:35.512Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:41:52.124Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:42:10.703Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:42:27.274Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:42:43.775Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:43:01.631Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:43:18.686Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:43:35.045Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:43:51.436Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:44:09.233Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:44:27.744Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:44:44.357Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:45:01.889Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:45:19.707Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:45:37.403Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:46:03.046Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"Connect Timeout Error (attempted address: api.github.com:443, timeout: 10000ms)"}
+{"ts":"2026-11-30T15:46:12.647Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:46:30.599Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:46:47.249Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:47:04.047Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:47:22.682Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:47:39.210Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:47:57.409Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:48:14.966Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:48:31.774Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:48:50.770Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:49:07.475Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:49:40.143Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:49:56.918Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:50:13.138Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:50:30.552Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:50:47.841Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:51:24.762Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:51:43.090Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:51:59.524Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:52:16.399Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:52:34.004Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:52:56.000Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:53:13.582Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:53:30.798Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:53:56.460Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"retry","where":"github","attempt":1,"delayMs":1000,"message":"Connect Timeout Error (attempted address: api.github.com:443, timeout: 10000ms)"}
+{"ts":"2026-11-30T15:54:00.891Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:54:17.025Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:54:33.470Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:54:52.223Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:55:11.116Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:55:28.810Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}
+{"ts":"2026-11-30T15:55:45.591Z","run":"2026-11-30T15-22-02-410Z-session-428787","type":"poll","repo":"Chimajax/czapWardenTestbed","httpStatus":200,"open":2}

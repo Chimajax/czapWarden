@@ -5,3 +5,4 @@ dist/
 .KILL
 .czap/
 .DS_Store
+task.md

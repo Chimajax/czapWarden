@@ -1,0 +1,4 @@
+{"ts":"2026-11-29T12:19:04.184Z","run":"2026-11-29T12-19-04-167Z-session-7ffcaf","type":"session_start","mode":"live","once":true}
+{"ts":"2026-11-29T12:19:14.937Z","run":"2026-11-29T12-19-04-167Z-session-7ffcaf","type":"retry","where":"github","attempt":1,"message":"Connect Timeout Error (attempted addresses: 140.82.121.6:443, 205.251.197.3:443, 205.251.194.8:443, 198.51.45.8:443, 205.251.198.171:443, 198.51.44.72:443, 198.51.45.72:443, 198.51.44.8:443, 205.251.193.165:443, timeout: 10000ms)"}
+{"ts":"2026-11-29T12:19:17.406Z","run":"2026-11-29T12-19-04-167Z-session-7ffcaf","type":"poll","open":0}
+{"ts":"2026-11-29T12:19:17.408Z","run":"2026-11-29T12-19-04-167Z-session-7ffcaf","type":"session_end","status":"completed","reviews":0}
