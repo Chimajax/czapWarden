@@ -118,8 +118,15 @@ export class OctokitApi implements GhApi {
     const all: T[] = [];
     let status = 0;
     for (let page = 1; page <= maxPages; page++) {
-      const res = await this.r((request) => fetchPage(page, request));
-      if (!Array.isArray(res.data)) throw new Error("GitHub returned an unexpected (non-list) response");
+      // The shape check is INSIDE the retried call: a flaky network/proxy can hand back a
+      // non-JSON 200. That is treated as transient (502) and retried, never as "empty".
+      const res = await this.r(async (request) => {
+        const r = await fetchPage(page, request);
+        if (!Array.isArray(r.data)) {
+          throw Object.assign(new Error(`GitHub returned a non-list response (HTTP ${r.status}, ${typeof r.data})`), { status: 502 });
+        }
+        return r;
+      });
       status = res.status;
       all.push(...res.data);
       if (res.data.length < perPage) break;

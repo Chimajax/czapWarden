@@ -134,3 +134,41 @@ describe("OctokitApi against an unresponsive server (real timeout path)", () => 
     }
   }, 15000);
 });
+
+describe("OctokitApi: a flaky non-list response is retried, never treated as empty", () => {
+  it("non-JSON 200 twice, then a real list => retried and returned", async () => {
+    let hits = 0;
+    const srv = createServer((_req, res) => {
+      hits++;
+      if (hits <= 2) {
+        res.writeHead(200, { "content-type": "text/html" });
+        res.end("<html>proxy page</html>");
+      } else {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify([{ number: 4, title: "t", head: { sha: "abc1234" } }]));
+      }
+    });
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+    const api = new OctokitApi("tok", "o/r", { baseUrl: `http://127.0.0.1:${(srv.address() as { port: number }).port}`, timeoutMs: 2000, retryBaseMs: 5 });
+    try {
+      const out = await api.listOpenPulls();
+      expect(out.prs).toEqual([{ number: 4, title: "t", headSha: "abc1234" }]);
+      expect(out.httpStatus).toBe(200);
+      expect(hits).toBe(3);
+    } finally {
+      srv.closeAllConnections();
+      srv.close();
+    }
+  });
+  it("always non-list => throws with status and type, never returns []", async () => {
+    const srv = createServer((_req, res) => { res.writeHead(200, { "content-type": "text/html" }); res.end("nope"); });
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+    const api = new OctokitApi("tok", "o/r", { baseUrl: `http://127.0.0.1:${(srv.address() as { port: number }).port}`, timeoutMs: 2000, retryBaseMs: 2 });
+    try {
+      await expect(api.listOpenPulls()).rejects.toThrow(/non-list response \(HTTP 200, string\)/);
+    } finally {
+      srv.closeAllConnections();
+      srv.close();
+    }
+  });
+});
